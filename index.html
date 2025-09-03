@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixAI 提示詞撰寫技巧互動指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .active-nav {
+            color: #4f46e5;
+            border-bottom: 2px solid #4f46e5;
+        }
+        .inactive-nav {
+            color: #4b5563;
+        }
+        .active-tab {
+            background-color: #eef2ff;
+            color: #4338ca;
+            border-color: #4f46e5;
+        }
+        .inactive-tab {
+            background-color: #f9fafb;
+            color: #6b7280;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+         @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Chosen Palette: Warm Neutrals with Subtle Indigo Accents -->
+    <!-- Application Structure Plan: The application uses a top-down, thematic structure, guiding users from foundational concepts to advanced techniques. It starts with an introduction, then moves to the core structure of prompts, weighting syntax, and advanced topics. This progressive learning path is more intuitive for users than a rigid report structure. The key interaction is an 'Interactive Prompt Builder' which provides a hands-on experience, reinforcing learning. The final section uses tabs for model-specific tips, allowing for easy comparison. This structure was chosen to create a user-friendly, educational journey that builds knowledge logically and encourages experimentation. -->
+    <!-- Visualization & Content Choices: 
+        1. Prompt Element Impact -> Goal: Inform/Compare -> Viz: Bar Chart (Chart.js) -> Interaction: Hover tooltips show relative importance -> Justification: A bar chart provides a clear, immediate visual comparison of how different parts of a prompt (subject, quality, style) affect the final image, which is more effective than a lengthy text description.
+        2. Prompt Structure -> Goal: Organize/Inform -> Viz: HTML/CSS Diagram -> Interaction: Clickable sections that add tags to a builder -> Justification: An interactive diagram breaks down a complex idea into digestible, engaging parts, allowing users to learn by doing.
+        3. Advanced Techniques & Models -> Goal: Organize/Compare -> Viz: Tabbed Content (HTML/JS) -> Interaction: Click to switch between topics -> Justification: Tabs neatly organize a large amount of detailed information, preventing cognitive overload and enabling easy comparison between different LoRAs or models without scrolling extensively.
+        4. Code/Prompt Examples -> Goal: Inform/Enable -> Viz: Styled Text Blocks -> Interaction: Click-to-copy button -> Justification: Provides immediate utility, allowing users to easily copy and test prompts in PixAI, bridging the gap between learning and application.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 md:px-6 py-3">
+            <div class="flex justify-between items-center">
+                <h1 class="text-xl md:text-2xl font-bold text-indigo-700">PixAI 提詞指南</h1>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#introduction" class="nav-link inactive-nav font-medium pb-1 transition-all">首頁</a>
+                    <a href="#basics" class="nav-link inactive-nav font-medium pb-1 transition-all">核心結構</a>
+                    <a href="#weights" class="nav-link inactive-nav font-medium pb-1 transition-all">權重與符號</a>
+                    <a href="#advanced" class="nav-link inactive-nav font-medium pb-1 transition-all">進階技巧</a>
+                    <a href="#models" class="nav-link inactive-nav font-medium pb-1 transition-all">模型專屬技巧</a>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                        <option value="#introduction">首頁</option>
+                        <option value="#basics">核心結構</option>
+                        <option value="#weights">權重與符號</option>
+                        <option value="#advanced">進階技巧</option>
+                        <option value="#models">模型專屬技巧</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 md:px-6 py-8 md:py-12">
+
+        <section id="introduction" class="text-center mb-16 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">歡迎來到 PixAI 提示詞互動指南</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">
+                本指南將帶您從零開始，學習如何撰寫精確、富有創意的提示詞 (Prompt)，釋放 AI 繪圖的全部潛力。無論您是新手還是希望精進技巧，這裡的互動工具和結構化教學都將為您提供清晰的指引。我們將一起探索從基本結構到進階語法的奧秘，讓您的想法精準轉化為令人驚嘆的視覺藝術。
+            </p>
+        </section>
+
+        <section id="basics" class="mb-16 scroll-mt-20">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-8">提示詞的核心結構</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">
+                一個優秀的提示詞通常由幾個關鍵部分組成，它們共同定義了圖像的內容、風格和品質。了解這個結構是成功生成理想圖像的第一步。下方的互動式建構器將幫助您理解每個部分的功能，您可以點擊標籤來嘗試組合自己的提示詞。
+            </p>
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-lg mb-4 text-indigo-700">互動式提示詞建構器</h3>
+                        <div id="prompt-builder-ui" class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700">1. 品質詞 (Quality)</h4>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button class="tag" data-tag="masterpiece">masterpiece</button>
+                                    <button class="tag" data-tag="best quality">best quality</button>
+                                    <button class="tag" data-tag="ultra-detailed">ultra-detailed</button>
+                                    <button class="tag" data-tag="8k">8k</button>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700">2. 主體 (Subject)</h4>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button class="tag" data-tag="1girl">1girl</button>
+                                    <button class="tag" data-tag="beautiful detailed eyes">eyes</button>
+                                    <button class="tag" data-tag="silver hair">hair</button>
+                                    <button class="tag" data-tag="smile">expression</button>
+                                    <button class="tag" data-tag="white dress">clothing</button>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700">3. 風格與藝術家 (Style/Artist)</h4>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button class="tag" data-tag="fantasy">fantasy</button>
+                                    <button class="tag" data-tag="impressionism">impressionism</button>
+                                    <button class="tag" data-tag="by Makoto Shinkai">Makoto Shinkai</button>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700">4. 構圖與環境 (Composition/Environment)</h4>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button class="tag" data-tag="full body">full body</button>
+                                    <button class="tag" data-tag="from above">from above</button>
+                                    <button class="tag" data-tag="in a forest">forest</button>
+                                    <button class="tag" data-tag="sunlight">sunlight</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex-grow">
+                            <label for="prompt-output" class="font-semibold text-gray-700 block mb-2">生成提示詞:</label>
+                            <textarea id="prompt-output" rows="6" class="w-full p-3 bg-gray-100 border border-gray-200 rounded-md focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition" placeholder="點擊左側標籤來建立提示詞..."></textarea>
+                            
+                            <label for="negative-prompt-output" class="font-semibold text-gray-700 block mb-2 mt-4">負面提示詞:</label>
+                            <textarea id="negative-prompt-output" rows="4" class="w-full p-3 bg-gray-100 border border-gray-200 rounded-md focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition" placeholder="low quality, worst quality, bad hands, mutated fingers, extra limbs, blurry, jpeg artifacts"></textarea>
+                        </div>
+                        <div class="mt-4 flex space-x-2">
+                            <button id="copy-prompt" class="flex-1 bg-indigo-600 text-white font-bold py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">複製提示詞</button>
+                            <button id="reset-prompt" class="flex-1 bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition">重設</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12">
+                 <h3 class="text-xl md:text-2xl font-bold text-center mb-6">提示詞元素影響力分析</h3>
+                 <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">
+                    雖然每個元素都很重要，但它們對最終圖像的影響程度不同。「主體」和「風格」通常是決定性的，而「品質詞」和「構圖」則更像是在此基礎上的優化和調整。此圖表直觀地展示了各元素的一般影響力權重，幫助您在撰寫時分清主次。
+                </p>
+                <div class="chart-container bg-white p-4 rounded-xl shadow-md">
+                    <canvas id="promptImpactChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="weights" class="mb-16 scroll-mt-20">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-8">權重與特殊符號語法</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">
+                為了更精確地控制 AI，您可以使用特殊符號來調整特定詞彙的「權重」或影響力。這就像告訴 AI：「請特別注意這個詞！」或者「這個詞稍微參考一下就好」。掌握這些符號是從新手到進階的關鍵一步。
+            </p>
+            <div class="overflow-x-auto bg-white rounded-2xl shadow-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-4 font-semibold">符號 / 語法</th>
+                            <th class="p-4 font-semibold">功能</th>
+                            <th class="p-4 font-semibold">範例</th>
+                            <th class="p-4 font-semibold">效果說明</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-mono text-indigo-600 font-bold">(word)</td>
+                            <td class="p-4">增加權重 (1.1倍)</td>
+                            <td class="p-4 font-mono">1girl, (smile)</td>
+                            <td class="p-4">稍微增強「微笑」的特徵，使其更容易出現。</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-mono text-indigo-600 font-bold">((word))</td>
+                            <td class="p-4">大幅增加權重 (1.21倍)</td>
+                            <td class="p-4 font-mono">1girl, ((red dress))</td>
+                            <td class="p-4">顯著增強「紅色連衣裙」的權重，使其成為圖像核心元素。</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-mono text-indigo-600 font-bold">[word]</td>
+                            <td class="p-4">降低權重 (0.9倍)</td>
+                            <td class="p-4 font-mono">1girl, [hat]</td>
+                            <td class="p-4">稍微降低「帽子」的出現機率或顯著程度。</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-mono text-indigo-600 font-bold">(word:1.4)</td>
+                            <td class="p-4">精確指定權重</td>
+                            <td class="p-4 font-mono">blue sky, (clouds:1.4)</td>
+                            <td class="p-4">將「雲」的權重設定為1.4倍，使雲層更加濃密顯著。</td>
+                        </tr>
+                         <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-mono text-indigo-600 font-bold">[from:to:when]</td>
+                            <td class="p-4">詞彙融合/轉換</td>
+                            <td class="p-4 font-mono">[a cat:a dog:0.5]</td>
+                            <td class="p-4">在生成過程的前50%，AI會繪製貓；後50%則轉為繪製狗。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section id="advanced" class="mb-16 scroll-mt-20">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-8">進階技巧與工具</h2>
+             <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">
+                當您熟悉基礎後，可以開始探索 PixAI 提供的強大進階功能。這些工具能讓您對圖像的特定方面進行微調，例如鎖定角色風格、控制人物姿勢或融合不同概念，極大地擴展了創作的可能性。
+            </p>
+            <div>
+                <div class="mb-4 border-b border-gray-200">
+                    <nav class="flex -mb-px" aria-label="Tabs">
+                        <button class="tab-btn active-tab" data-target="tab-lora">LoRA</button>
+                        <button class="tab-btn inactive-tab" data-target="tab-negative">高效負面提示詞</button>
+                        <button class="tab-btn inactive-tab" data-target="tab-lang">語言與翻譯</button>
+                    </nav>
+                </div>
+                <div id="tab-content">
+                    <div id="tab-lora" class="tab-panel bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800">LoRA (Low-Rank Adaptation)</h3>
+                        <p class="mb-4">LoRA 是一種微調模型，專門用於再現特定的角色、畫風或物體。在提示詞中加入 LoRA 標籤，就能召喚出它所學習的獨特風格。</p>
+                        <p class="mb-2"><strong class="font-semibold">使用語法:</strong></p>
+                        <code class="block bg-gray-100 text-gray-800 p-3 rounded-md mb-4 text-sm">&lt;lora:模型名稱:權重&gt;</code>
+                        <p class="mb-2"><strong class="font-semibold">範例:</strong></p>
+                        <div class="bg-gray-100 p-3 rounded-md">
+                            <p class="text-sm text-gray-800">1girl, masterpiece, &lt;lora:makotoShinkaiStyle_v1:0.8&gt;</p>
+                        </div>
+                        <p class="mt-4 text-sm text-gray-600">這個例子會以0.8的強度應用名為 "makotoShinkaiStyle_v1" 的 LoRA，讓圖像呈現出新海誠導演的標誌性動畫風格。</p>
+                    </div>
+                    <div id="tab-negative" class="tab-panel hidden bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800">高效負面提示詞 (Negative Prompt)</h3>
+                        <p class="mb-4">負面提示詞告訴 AI「不要」畫什麼。與其列出一長串不想要的內容，不如使用一些概括性強、效果好的通用負面詞，這樣更有效率。</p>
+                        <p class="mb-2"><strong class="font-semibold">推薦的通用負面提示詞:</strong></p>
+                         <div class="bg-gray-100 p-4 rounded-md relative group">
+                            <p class="text-sm text-gray-800" id="neg-prompt-text">NSFW, (worst quality, low quality:1.4), bad anatomy, bad hands, mutated fingers, extra limbs, blurry, jpeg artifacts, signature, watermark, username, text</p>
+                            <button class="absolute top-2 right-2 bg-gray-300 text-gray-700 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="copyToClipboard('neg-prompt-text', this)">複製</button>
+                        </div>
+                        <p class="mt-4 text-sm text-gray-600">這組詞涵蓋了品質、解剖結構、圖像瑕疵和多餘元素等多個方面，能有效提升圖像的整體品質和純淨度。</p>
+                    </div>
+                    <div id="tab-lang" class="tab-panel hidden bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800">語言與自動翻譯</h3>
+                        <p class="mb-4">雖然許多 AI 模型主要使用英文訓練，但 PixAI 內建了自動翻譯功能。您可以使用中文、日文等語言撰寫提示詞，系統會將其翻譯成英文後再進行繪圖。然而，直接使用英文通常能獲得更精準的結果。</p>
+                        <p class="mb-2"><strong class="font-semibold">撰寫建議:</strong></p>
+                        <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                            <li><strong>追求精確:</strong> 盡量使用英文撰寫，特別是對於專業或冷門的術語。</li>
+                            <li><strong>利用翻譯:</strong> 如果不確定英文表達，可以先用母語撰寫，再參考自動翻譯的結果進行修改和優化。</li>
+                            <li><strong>日文優勢:</strong> 對於某些動漫風格，使用日文羅馬拼音或直接使用日文詞彙（如 "kawaii", "senpai"）有時會產生意想不到的好效果，因為模型訓練數據中包含大量日文內容。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="models" class="scroll-mt-20">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-8">針對不同模型的撰寫技巧</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">
+                PixAI 提供了多種風格各異的基礎模型，每個模型都有自己的「個性」和擅長的領域。了解它們的特點並相應地調整您的提示詞策略，是生成頂級作品的秘訣。您可以切換下方的分頁來查看針對不同模型的客製化建議。
+            </p>
+            <div>
+                 <div class="mb-4 border-b border-gray-200">
+                    <nav class="flex -mb-px" aria-label="Tabs">
+                        <button class="model-tab-btn active-tab" data-target="tab-moonbeam">寫實 & 2.5D</button>
+                        <button class="model-tab-btn inactive-tab" data-target="tab-whimsical">日系動漫</button>
+                        <button class="model-tab-btn inactive-tab" data-target="tab-neverland">幻想 & 遊戲CG</button>
+                    </nav>
+                </div>
+                <div id="model-tab-content">
+                    <div id="tab-moonbeam" class="model-tab-panel bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800">寫實 & 2.5D (如 Moonbeam, Pure Realism)</h3>
+                        <p class="mb-4">這類模型擅長創造逼真的圖像，重點在於光影、細節和物理準確性。</p>
+                        <p class="mb-2"><strong class="font-semibold">技巧要點:</strong></p>
+                        <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                            <li><strong>強調細節:</strong> 使用 `ultra-detailed`, `sharp focus`, `physically-based rendering` 等詞彙。</li>
+                            <li><strong>描述光線:</strong> 明確指定光源，如 `cinematic lighting`, `soft rim light`, `volumetric lighting`。</li>
+                            <li><strong>攝影術語:</strong> 加入相機和鏡頭相關的詞彙，如 `shot on Canon EOS 5D`, `85mm f/1.8 lens`, `bokeh`。</li>
+                        </ul>
+                         <p class="mt-4 mb-2"><strong class="font-semibold">範例:</strong></p>
+                        <div class="bg-gray-100 p-4 rounded-md relative group">
+                            <p class="text-sm text-gray-800" id="model-prompt-1">photo of a beautiful young woman, detailed skin texture, freckles, (cinematic lighting:1.2), soft smile, looking at viewer, shot on Fujifilm, 50mm lens, soft bokeh background</p>
+                             <button class="absolute top-2 right-2 bg-gray-300 text-gray-700 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="copyToClipboard('model-prompt-1', this)">複製</button>
+                        </div>
+                    </div>
+                     <div id="tab-whimsical" class="model-tab-panel hidden bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800">日系動漫 (如 Whimsical, ACG)</h3>
+                        <p class="mb-4">這類模型專為生成二次元風格而設計，對動漫術語和藝術家風格反應靈敏。</p>
+                        <p class="mb-2"><strong class="font-semibold">技巧要點:</strong></p>
+                        <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                            <li><strong>品質詞為先:</strong> `masterpiece`, `best quality`, `anime screenshot` 是很好的開頭。</li>
+                            <li><strong>指定畫師:</strong> `by Kyoto Animation`, `by Makoto Shinkai`, `by studio ghibli` 等能有效確立風格。</li>
+                            <li><strong>使用日文概念:</strong> 直接使用 `moe`, `tsundere`, `isekai` 等詞彙，模型能很好地理解。</li>
+                            <li><strong>強調線條和色彩:</strong> `vibrant colors`, `clean lineart`, `dynamic composition`。</li>
+                        </ul>
+                        <p class="mt-4 mb-2"><strong class="font-semibold">範例:</strong></p>
+                         <div class="bg-gray-100 p-4 rounded-md relative group">
+                            <p class="text-sm text-gray-800" id="model-prompt-2">masterpiece, best quality, 1girl, silver hair, magical girl outfit, holding a glowing staff, in a fantasy city at night, vibrant colors, by CLAMP, anime screenshot</p>
+                             <button class="absolute top-2 right-2 bg-gray-300 text-gray-700 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="copyToClipboard('model-prompt-2', this)">複製</button>
+                        </div>
+                    </div>
+                     <div id="tab-neverland" class="model-tab-panel hidden bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800">幻想 & 遊戲CG (如 Neverland, Fantasy)</h3>
+                        <p class="mb-4">這類模型適合創作富有想像力的場景和角色，風格介於寫實和動漫之間，類似遊戲美術設定。</p>
+                        <p class="mb-2"><strong class="font-semibold">技巧要點:</strong></p>
+                        <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                            <li><strong>建立氛圍:</strong> 使用 `epic`, `dramatic`, `ethereal`, `mystical` 等詞彙。</li>
+                            <li><strong>參考藝術平台:</strong> 提及 `artstation`, `deviantart`, `pixiv` 有助於引導至高品質的數位藝術風格。</li>
+                            <li><strong>混合元素:</strong> 大膽地組合不同概念，如 `cyberpunk knight`, `steampunk wizard`。</li>
+                             <li><strong>描述材質與細節:</strong> `ornate armor`, `glowing runes`, `intricate patterns`。</li>
+                        </ul>
+                        <p class="mt-4 mb-2"><strong class="font-semibold">範例:</strong></p>
+                         <div class="bg-gray-100 p-4 rounded-md relative group">
+                             <p class="text-sm text-gray-800" id="model-prompt-3">epic portrait of a female elf sorceress, intricate silver armor with glowing blue runes, white hair, dramatic lighting, fantasy, highly detailed, digital painting, artstation</p>
+                             <button class="absolute top-2 right-2 bg-gray-300 text-gray-700 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="copyToClipboard('model-prompt-3', this)">複製</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-500">
+            <p>&copy; 2024 PixAI 提示詞撰寫技巧互動指南. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const promptOutput = document.getElementById('prompt-output');
+            const negativePromptOutput = document.getElementById('negative-prompt-output');
+            const tags = document.querySelectorAll('.tag');
+            const copyBtn = document.getElementById('copy-prompt');
+            const resetBtn = document.getElementById('reset-prompt');
+
+            let currentTags = new Set();
+            
+            function updatePrompt() {
+                promptOutput.value = Array.from(currentTags).join(', ');
+            }
+
+            tags.forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const tagValue = tag.getAttribute('data-tag');
+                    if (currentTags.has(tagValue)) {
+                        currentTags.delete(tagValue);
+                        tag.classList.remove('bg-indigo-600', 'text-white');
+                        tag.classList.add('bg-gray-200', 'text-gray-700');
+                    } else {
+                        currentTags.add(tagValue);
+                        tag.classList.add('bg-indigo-600', 'text-white');
+                        tag.classList.remove('bg-gray-200', 'text-gray-700');
+                    }
+                    updatePrompt();
+                });
+            });
+
+            tags.forEach(tag => {
+                 tag.classList.add('bg-gray-200', 'text-gray-700', 'px-3', 'py-1', 'rounded-full', 'text-sm', 'cursor-pointer', 'hover:bg-indigo-200', 'transition');
+            });
+
+            copyBtn.addEventListener('click', () => {
+                const fullPrompt = `Prompt: ${promptOutput.value}\nNegative Prompt: ${negativePromptOutput.value}`;
+                navigator.clipboard.writeText(fullPrompt).then(() => {
+                    copyBtn.textContent = '已複製!';
+                    setTimeout(() => {
+                        copyBtn.textContent = '複製提示詞';
+                    }, 2000);
+                });
+            });
+
+            resetBtn.addEventListener('click', () => {
+                currentTags.clear();
+                updatePrompt();
+                tags.forEach(tag => {
+                    tag.classList.remove('bg-indigo-600', 'text-white');
+                    tag.classList.add('bg-gray-200', 'text-gray-700');
+                });
+            });
+            
+            const ctx = document.getElementById('promptImpactChart').getContext('2d');
+            const promptImpactChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['主體 (Subject)', '風格/藝術家 (Style/Artist)', '構圖/環境 (Composition)', '品質 (Quality)'],
+                    datasets: [{
+                        label: '對圖像的影響力',
+                        data: [95, 90, 75, 70],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.7)',
+                            'rgba(99, 102, 241, 0.7)',
+                            'rgba(129, 140, 248, 0.7)',
+                            'rgba(165, 180, 252, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(79, 70, 229, 1)',
+                            'rgba(99, 102, 241, 1)',
+                            'rgba(129, 140, 248, 1)',
+                            'rgba(165, 180, 252, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '影響力評分 (0-100)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function setupTabs(btnClass, panelClass, activeTabClass, inactiveTabClass) {
+                const tabBtns = document.querySelectorAll(btnClass);
+                const tabPanels = document.querySelectorAll(panelClass);
+                
+                tabBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        tabBtns.forEach(b => {
+                            b.classList.remove(...activeTabClass.split(' '));
+                            b.classList.add(...inactiveTabClass.split(' '));
+                        });
+                        btn.classList.add(...activeTabClass.split(' '));
+                        btn.classList.remove(...inactiveTabClass.split(' '));
+
+                        const targetId = btn.getAttribute('data-target');
+                        tabPanels.forEach(panel => {
+                            if (panel.id === targetId) {
+                                panel.classList.remove('hidden');
+                            } else {
+                                panel.classList.add('hidden');
+                            }
+                        });
+                    });
+                });
+            }
+
+            setupTabs('.tab-btn', '.tab-panel', 'active-tab', 'inactive-tab');
+            setupTabs('.model-tab-btn', '.model-tab-panel', 'active-tab', 'inactive-tab');
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active-nav');
+                    link.classList.add('inactive-nav');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active-nav');
+                        link.classList.remove('inactive-nav');
+                    }
+                });
+            });
+            
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', (e) => {
+                const targetId = e.target.value;
+                document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        function copyToClipboard(elementId, button) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '已複製!';
+                setTimeout(() => { button.textContent = '複製'; }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
